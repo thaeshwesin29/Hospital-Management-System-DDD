@@ -1,0 +1,11 @@
+@model UserApp.Web.ViewModels.DashboardViewModel
+
+<h2>Edit Dashboard</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+
+
+    <button type="submit" class="btn btn-primary">Update</button>
+</form>

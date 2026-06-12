@@ -1,0 +1,23 @@
+@model UserApp.Web.ViewModels.PermissionViewModel
+
+<h2>Delete Permission</h2>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this permission?
+</div>
+
+<div class="mb-3">
+    <strong>Name:</strong> @Model.Name
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Yes, Delete
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

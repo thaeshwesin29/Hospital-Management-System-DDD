@@ -1,0 +1,26 @@
+@model UserApp.Web.ViewModels.RegisterViewModel
+
+<h2>Create Account</h2>
+
+<form asp-controller="Auth" asp-action="Register" method="post" class="col-md-6">
+    @Html.AntiForgeryToken()
+    
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" type="email" required />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" required />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" type="password" class="form-control" required />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+<input type="hidden" asp-for="RoleId" value="3fa85f64-5717-4562-b3fc-2c963f66afa6" />
+    <button class="btn btn-success" type="submit">Register</button>
+</form>

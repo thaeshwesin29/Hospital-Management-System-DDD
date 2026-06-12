@@ -1,0 +1,80 @@
+@model UserApp.Web.ViewModels.ListViewModel<UserApp.Web.ViewModels.PermissionViewModel>
+
+<h2>Permissions</h2>
+
+<a asp-action="Create" class="btn btn-success mb-3">
+    + Create Permission
+</a>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Module</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    @if (Model?.Items != null && Model.Items.Any())
+    {
+        foreach (var p in Model.Items)
+        {
+            <tr>
+                <td>
+                    <span class="badge bg-secondary">
+                        @p.Name
+                    </span>
+                </td>
+
+                <td>
+                    @if (!string.IsNullOrEmpty(p.Module))
+                    {
+                        // 1. If AutoMapper/Database populated the module string, display it here
+                        <span class="badge bg-info text-dark">@p.Module</span>
+                    }
+                    else if (!string.IsNullOrEmpty(p.Name) && p.Name.Contains("_"))
+                    {
+                        // 2. SMART FALLBACK: If p.Module is null/empty, extract it from names like "User_Read" -> "User"
+                        var derivedModule = p.Name.Split('_')[0];
+                        <span class="badge bg-primary">@derivedModule</span>
+                    }
+                    else
+                    {
+                        // 3. Last resort fallback value if the structure doesn't match
+                        <span class="text-muted text-italic">General / Global</span>
+                    }
+                </td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@p.Id"
+                       class="btn btn-sm btn-primary">
+                         Edit
+                    </a>
+
+                    <form asp-action="DeleteConfirmed"
+                          asp-route-id="@p.Id"
+                          method="post"
+                          style="display:inline"
+                          onsubmit="return confirm('Delete this permission?');">
+
+                        <button type="submit"
+                                class="btn btn-sm btn-danger">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    }
+    else
+    {
+        <tr>
+            <td colspan="3" class="text-center text-muted">
+                No permissions found
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
