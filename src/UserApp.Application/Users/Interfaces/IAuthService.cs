@@ -12,4 +12,7 @@ public interface IAuthService
     Task<RefreshToken> CreateRefreshTokenAsync(Guid userId);
     Task<RefreshToken?> GetRefreshTokenAsync(string token);
     Task RevokeRefreshTokenAsync(string token);
+    // 🔥 ADD THESE TWO METHOD SIGNATURES:
+    Task<bool> GeneratePasswordResetTokenAsync(string email, string token);
+    Task<bool> ResetPasswordWithTokenAsync(string email, string token, string newPasswordHash);
 }

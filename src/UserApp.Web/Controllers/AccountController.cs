@@ -116,4 +116,76 @@ public class AccountController : Controller
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Login));
     }
+
+
+ // ==========================================
+// FORGOT PASSWORD (PUBLIC ACCESS ALLOWED)
+// ==========================================
+[HttpGet]
+[AllowAnonymous] // 🔥 FIX: Allows guests to access this view without a login session cookie
+public IActionResult ForgotPassword()
+{
+    return View();
+}
+
+[HttpPost]
+[AllowAnonymous] // 🔥 FIX: Allows the form to post data back without requiring a login session
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel vm)
+{
+    if (!ModelState.IsValid)
+        return View(vm);
+
+    string token = Guid.NewGuid().ToString();
+    bool userExists = await _authService.GeneratePasswordResetTokenAsync(vm.Email, token);
+
+    if (userExists)
+    {
+        string resetLink = Url.Action("ResetPassword", "Account", 
+            new { token = token, email = vm.Email }, 
+            Request.Scheme)!;
+
+        System.Diagnostics.Debug.WriteLine($"Password Reset Link: {resetLink}");
+    }
+
+    ViewBag.Message = "If that email address exists in our system, a password recovery link has been dispatched to it.";
+    return View();
+}
+
+// ==========================================
+// RESET PASSWORD (PUBLIC ACCESS ALLOWED)
+// ==========================================
+[HttpGet]
+[AllowAnonymous] // 🔥 FIX: Allows clicking the email link without being logged in
+public IActionResult ResetPassword(string token, string email)
+{
+    if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(email))
+    {
+        return RedirectToAction(nameof(Login));
+    }
+
+    var viewModel = new ResetPasswordViewModel { Token = token, Email = email };
+    return View(viewModel);
+}
+
+[HttpPost]
+[AllowAnonymous] // 🔥 FIX: Allows submitting the new password safely as a guest
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> ResetPassword(ResetPasswordViewModel vm)
+{
+    if (!ModelState.IsValid)
+        return View(vm);
+
+    string newPasswordHash = BCrypt.Net.BCrypt.HashPassword(vm.NewPassword);
+    bool isResetSuccessful = await _authService.ResetPasswordWithTokenAsync(vm.Email, vm.Token, newPasswordHash);
+
+    if (!isResetSuccessful)
+    {
+        ModelState.AddModelError("", "The recovery token is invalid, expired, or corrupted.");
+        return View(vm);
+    }
+
+    TempData["SuccessMessage"] = "Password updated successfully. Please log in using your new credentials.";
+    return RedirectToAction(nameof(Login));
+}
 }

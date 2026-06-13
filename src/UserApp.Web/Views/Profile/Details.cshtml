@@ -1,0 +1,74 @@
+@model UserApp.Web.ViewModels.ProfileViewModel
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0" style="max-width: 600px; margin: 0 auto;">
+        <div class="card-header bg-dark text-white py-3 d-flex align-items-center justify-content-between">
+            <h4 class="mb-0">My Profile Details</h4>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-light">
+                <i class="fa fa-edit"></i> Edit Profile
+            </a>
+        </div>
+        
+        <div class="card-body p-4 text-center">
+            
+            <div class="mb-4 d-flex justify-content-center">
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <div class="rounded-circle overflow-hidden shadow-sm ring-2 ring-light" style="width: 120px; height: 120px; position: relative;">
+                        <img id="profile-avatar" 
+                             src="@Model.ImagePath" 
+                             alt="profile" 
+                             style="width: 100%; height: 100%; object-fit: cover;"
+                             onerror="handleImageError();" />
+                        
+                        <div id="avatar-fallback-js" 
+                             class="bg-secondary text-white align-items-center justify-content-center" 
+                             style="width: 120px; height: 120px; font-size: 2.5rem; display: none !important; position: absolute; top: 0; left: 0;">
+                            @Model.Name.Substring(0, 1).ToUpper()
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 120px; height: 120px; font-size: 2.5rem;">
+                        @Model.Name.Substring(0, 1).ToUpper()
+                    </div>
+                }
+            </div>
+
+            <h3 class="font-weight-bold mb-1">@Model.Name</h3>
+            <p class="text-muted mb-4">@Model.Email</p>
+
+            <hr />
+
+            <div class="row text-start mt-3 px-3">
+                <div class="col-sm-4 font-weight-bold text-muted">Account ID:</div>
+                <div class="col-sm-8 text-monospace text-truncate text-secondary">@Model.Id</div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-light py-3 d-flex justify-content-end">
+            <form asp-action="Delete" asp-route-id="@Model.Id"
+                  method="post"
+                  onsubmit="return confirm('Are you absolutely sure you want to deactivate or delete your account profile?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete Account</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function handleImageError() {
+        // Hide the broken image item icon frame
+        var imgElement = document.getElementById('profile-avatar');
+        if (imgElement) {
+            imgElement.style.display = 'none';
+        }
+        
+        // Unhide and explicitly flex render the text initials indicator circle
+        var fallbackBox = document.getElementById('avatar-fallback-js');
+        if (fallbackBox) {
+            fallbackBox.style.setProperty('display', 'flex', 'important');
+        }
+    }
+</script>

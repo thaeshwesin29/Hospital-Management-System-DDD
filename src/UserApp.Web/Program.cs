@@ -23,7 +23,8 @@ using UserApp.Application.Tables;
 using UserApp.Application.Tables.Interfaces;
 using UserApp.Application.Roles;
 using UserApp.Application.Roles.Interfaces;
-
+using UserApp.Application.Profiles;
+using UserApp.Application.Profiles.Interfaces;
 using UserApp.Infrastructure.Security;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -74,6 +75,8 @@ builder.Services.AddScoped<ITableRepository, TableRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IBaseRepository<RolePermission>, BaseRepository<RolePermission>>();
+// ✅ Explicitly tell the DI container exactly where both the interface and class live
+builder.Services.AddScoped<UserApp.Domain.Profiles.IProfileRepository, UserApp.Infrastructure.Persistence.Repositories.ProfileRepository>();
 // 🔥 AUTO-GENERATOR BLOCK (DO NOT REMOVE)
 // <AUTO-REPOSITORIES-START>
 builder.Services.AddScoped<IPermissionRepository, PermissionRepository>();
@@ -88,6 +91,7 @@ builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IFunService, FunService>();
 builder.Services.AddScoped<ITableService, TableService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IRolePermissionRepository, RolePermissionRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -162,7 +166,7 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
-
+app.UseStaticFiles();
 // ======================================================
 // AUTO MIGRATION
 // ======================================================

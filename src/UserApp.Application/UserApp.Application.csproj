@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\UserApp.Domain\UserApp.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Otp.NET" Version="1.4.1" />
+  </ItemGroup>
 </Project>

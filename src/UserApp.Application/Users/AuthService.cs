@@ -53,7 +53,7 @@ public class AuthService : IAuthService
         await _userRepository.AddAsync(user);
         await _userRepository.SaveChangesAsync();
 
-        // 🔥 FIX: generate tokens BEFORE return
+        // Generate tokens BEFORE return
         var accessToken = GenerateFakeJwt(user);
         var refreshToken = await CreateRefreshTokenAsync(user.Id);
 
@@ -145,4 +145,58 @@ public class AuthService : IAuthService
     {
         return $"FAKE-JWT-TOKEN-{user.Id}";
     }
+
+    // ==========================================
+    // PASSWORD RESET OPERATIONS
+    // ==========================================
+
+    /// <summary>
+    /// Generates and stores token properties safely.
+    /// </summary>
+   /// <summary>
+/// Generates and stores token properties safely.
+/// </summary>
+public async Task<bool> GeneratePasswordResetTokenAsync(string email, string token)
+{
+    var user = await _userRepository.GetByEmailAsync(email);
+    if (user == null)
+    {
+        return false; // Fail silently
+    }
+
+    // 🔥 FIXED: Calls the new Domain lifecycle assignment method
+    user.SetPasswordResetToken(token, validHours: 2);
+
+    await _userRepository.SaveChangesAsync(); 
+    return true;
+}
+
+    /// <summary>
+    /// Verifies validation limits and modifies the user credentials.
+    /// </summary>
+   /// <summary>
+/// Verifies validation limits and modifies the user credentials securely.
+/// </summary>
+public async Task<bool> ResetPasswordWithTokenAsync(string email, string token, string newPasswordHash)
+{
+    // 1. Fetch the existing domain user record via your repository layer
+    var user = await _userRepository.GetByEmailAsync(email);
+    
+    // 2. Safety checks: verify user exists, tokens match, and the clock hasn't run out
+    if (user == null || 
+        user.ResetToken != token || 
+        user.ResetTokenExpiry < DateTime.UtcNow)
+    {
+        return false; // Request parameters are bad, expired, or tampered with
+    }
+
+    // 3. 🔥 FIXED: Execute the safe domain mutation method.
+    // This internally sets PasswordHash, clears ResetToken, and sets ResetTokenExpiry to null safely.
+    user.CompletePasswordReset(newPasswordHash);
+    
+    // 4. Save the tracked changes back to your persistent database context safely
+    await _userRepository.SaveChangesAsync(); 
+    
+    return true;
+}
 }

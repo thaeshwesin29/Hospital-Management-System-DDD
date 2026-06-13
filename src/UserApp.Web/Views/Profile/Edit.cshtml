@@ -1,0 +1,142 @@
+@model UserApp.Web.ViewModels.EditProfileViewModel
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0" style="max-width: 600px; margin: 0 auto;">
+        <div class="card-header bg-dark text-white py-3">
+            <h5 class="mb-0"><i class="fa fa-user-cog me-2"></i> Account Settings</h5>
+        </div>
+        
+        <form asp-controller="Profile" asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div class="card-body p-4">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ImagePath" />
+                
+                <input type="hidden" asp-for="IsTwoFactorEnabled" />
+                <input type="hidden" asp-for="TwoFactorSecret" />
+                <input type="hidden" asp-for="TwoFactorQrCodeUrl" />
+                
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger p-2 small"></div>
+                }
+
+                <h6 class="text-primary font-weight-bold mb-3">General Information</h6>
+                
+                <div class="row align-items-center mb-4">
+                    <div class="col-sm-3 text-center">
+                        @if (!string.IsNullOrEmpty(Model.ImagePath))
+                        {
+                            <img src="@Model.ImagePath" class="rounded-circle border img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;" alt="avatar" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px; font-size: 1.5rem;">
+                                @(!string.IsNullOrEmpty(Model.FullName) ? Model.FullName.Substring(0, 1).ToUpper() : "U")
+                            </div>
+                        }
+                    </div>
+                    <div class="col-sm-9">
+                        <label asp-for="ProfileImage" class="form-label small font-weight-bold text-muted"></label>
+                        <input asp-for="ProfileImage" type="file" class="form-control" accept="image/*" />
+                        <span asp-validation-for="ProfileImage" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label asp-for="FullName" class="form-label small font-weight-bold text-muted"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <hr class="my-4" />
+
+                <h6 class="text-danger font-weight-bold mb-1">Change Password</h6>
+                <p class="text-muted small mb-3">Leave these fields blank if you do not want to modify your password.</p>
+
+                <div class="form-group mb-3">
+                    <label asp-for="CurrentPassword" class="form-label small font-weight-bold text-muted"></label>
+                    <input asp-for="CurrentPassword" type="password" class="form-control" placeholder="••••••••" />
+                    <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="NewPassword" class="form-label small font-weight-bold text-muted"></label>
+                        <input asp-for="NewPassword" type="password" class="form-control" placeholder="••••••••" />
+                        <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label small font-weight-bold text-muted"></label>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="••••••••" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light py-3 d-flex justify-content-between">
+                <a asp-action="MyProfile" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+            </div>
+        </form>
+
+        <hr class="mx-4 my-0" />
+
+        <div class="card-body p-4 pt-3">
+            <h6 class="text-warning font-weight-bold mb-1">Two-Factor Authentication (2FA)</h6>
+            <p class="text-muted small mb-3">Secure your profile session using an authenticator app token wrapper.</p>
+
+            @if (Model.IsTwoFactorEnabled)
+            {
+                <form asp-controller="Profile" asp-action="Disable2FA" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="alert alert-success d-flex align-items-center justify-content-between p-3 mb-0">
+                        <div>
+                            <i class="fa fa-shield-alt text-success me-2 fa-lg"></i>
+                            <strong>2FA protection is Active</strong>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            Disable 2FA
+                        </button>
+                    </div>
+                </form>
+            }
+            else if (!string.IsNullOrEmpty(Model.TwoFactorQrCodeUrl))
+            {
+                <form asp-controller="Profile" asp-action="Enable2FA" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="TwoFactorSecret" />
+                    <input type="hidden" asp-for="TwoFactorQrCodeUrl" />
+
+                    <div class="border rounded p-3 bg-light text-start">
+                        <p class="small font-weight-bold mb-2 text-primary">1. Scan this QR Code with Google Authenticator:</p>
+                        <div class="text-center my-3">
+                            <img src="@Model.TwoFactorQrCodeUrl" alt="2FA QR Code" class="img-fluid border p-2 bg-white shadow-sm" style="max-width: 180px;" />
+                        </div>
+                        <p class="small text-muted mb-3 text-center">Secret Key: <code class="text-dark bg-white px-2 py-1 border rounded">@Model.TwoFactorSecret</code></p>
+                        
+                        <p class="small font-weight-bold mb-2 text-primary">2. Enter your 6-digit mobile app token:</p>
+                        <div class="input-group mb-2">
+                            <input asp-for="TwoFactorVerificationCode" class="form-control text-center font-weight-bold" placeholder="123456" autocomplete="off" maxlength="6" required />
+                            <button type="submit" class="btn btn-success px-4">
+                                Verify & Enable
+                            </button>
+                        </div>
+                        <span asp-validation-for="TwoFactorVerificationCode" class="text-danger small"></span>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <form asp-controller="Profile" asp-action="Setup2FA" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="border rounded p-3 bg-light text-center">
+                        <p class="text-muted small mb-3">Protect your identity parameters from credential leaks by adding dynamic token barriers.</p>
+                        <button type="submit" class="btn btn-sm btn-outline-primary px-4">
+                            Setup 2FA Protection
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>

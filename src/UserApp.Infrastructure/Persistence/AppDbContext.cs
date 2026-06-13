@@ -7,6 +7,7 @@ using UserApp.Domain.Tables;
 using UserApp.Domain.Roles;
 using UserApp.Domain.Dashboards;
 using UserApp.Domain.Permissions;
+using UserApp.Domain.Profiles;
 
 namespace UserApp.Infrastructure.Persistence;
 
@@ -21,49 +22,59 @@ public class AppDbContext : DbContext
     public DbSet<Product> Products => Set<Product>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
-    // ================= AUTO DBSets =================
-    public DbSet<Fun> Funs => Set<Fun>();
-    public DbSet<Table> Tables => Set<Table>();
-    public DbSet<Role> Roles => Set<Role>();
-    public DbSet<User> Users => Set<User>();
-    public DbSet<Dashboard> Dashboards => Set<Dashboard>();
+// ================= AUTO DBSETS =================
+// <AUTO-DBSET-START>
 
-    public DbSet<Permission> Permissions => Set<Permission>();
-    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+public DbSet<Fun> Funs => Set<Fun>();
+public DbSet<Table> Tables => Set<Table>();
+public DbSet<Role> Roles => Set<Role>();
+public DbSet<Profile> Profiles { get; set; }
+public DbSet<User> Users => Set<User>();
+public DbSet<Dashboard> Dashboards => Set<Dashboard>();
+public DbSet<Permission> Permissions => Set<Permission>();
+public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
 
-    // ================= ON MODEL CREATING =================
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
+// <AUTO-DBSET-END>
 
-        modelBuilder.ApplyConfiguration(new UserConfiguration());
+   protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    base.OnModelCreating(modelBuilder);
 
-        // Product config
-        modelBuilder.Entity<Product>()
-            .Property(p => p.Price)
-            .HasPrecision(18, 2);
+    modelBuilder.ApplyConfiguration(new UserConfiguration());
 
-        // ================= USER → ROLE =================
-        modelBuilder.Entity<User>()
-            .HasOne(u => u.Role)
-            .WithMany()
-            .HasForeignKey(u => u.RoleId)
-            .OnDelete(DeleteBehavior.Restrict);
+    // Product config
+    modelBuilder.Entity<Product>()
+        .Property(p => p.Price)
+        .HasPrecision(18, 2);
 
-        // ================= ROLE ↔ PERMISSION (MANY TO MANY) =================
-        modelBuilder.Entity<RolePermission>()
-            .HasKey(rp => new { rp.RoleId, rp.PermissionId });
+    // <AUTO-CONFIG-START>
 
-        modelBuilder.Entity<RolePermission>()
-            .HasOne(rp => rp.Role)
-            .WithMany()
-            .HasForeignKey(rp => rp.RoleId)
-            .OnDelete(DeleteBehavior.Cascade);
+    // Generator will insert configurations here
 
-        modelBuilder.Entity<RolePermission>()
-            .HasOne(rp => rp.Permission)
-            .WithMany()
-            .HasForeignKey(rp => rp.PermissionId)
-            .OnDelete(DeleteBehavior.Cascade);
-    }
+    // <AUTO-CONFIG-END>
+
+
+    // ================= USER → ROLE =================
+    modelBuilder.Entity<User>()
+        .HasOne(u => u.Role)
+        .WithMany()
+        .HasForeignKey(u => u.RoleId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // ================= ROLE ↔ PERMISSION =================
+    modelBuilder.Entity<RolePermission>()
+        .HasKey(rp => new { rp.RoleId, rp.PermissionId });
+
+    modelBuilder.Entity<RolePermission>()
+        .HasOne(rp => rp.Role)
+        .WithMany()
+        .HasForeignKey(rp => rp.RoleId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    modelBuilder.Entity<RolePermission>()
+        .HasOne(rp => rp.Permission)
+        .WithMany()
+        .HasForeignKey(rp => rp.PermissionId)
+        .OnDelete(DeleteBehavior.Cascade);
+}
 }

@@ -1,0 +1,51 @@
+@model UserApp.Web.ViewModels.ListViewModel<UserApp.Web.ViewModels.ProfileViewModel>
+
+<h2>Profiles</h2>
+
+<a asp-action="Create" class="btn btn-success">Create Profile</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Image</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+@foreach (var p in Model.Items)
+{
+        <tr>
+            <td>@p.Id</td>
+            <td>@p.Name</td>
+
+            <!-- ✅ FIXED IMAGE SECTION -->
+            <td class="px-6 py-4">
+                @if (!string.IsNullOrEmpty(p.ImagePath))
+                {
+                    <div class="w-10 h-10 rounded-lg overflow-hidden ring-2 ring-slate-100">
+                        <img src="@p.ImagePath" alt="profile" class="w-full h-full object-cover" />
+                    </div>
+                }
+                else
+                {
+                    <span class="text-xs text-slate-400 italic">No image</span>
+                }
+            </td>
+
+            <td>
+                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-primary">Edit</a>
+
+                <form asp-action="Delete" asp-route-id="@p.Id"
+                      method="post"
+                      style="display:inline"
+                      onsubmit="return confirm('Are you sure you want to delete this?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
