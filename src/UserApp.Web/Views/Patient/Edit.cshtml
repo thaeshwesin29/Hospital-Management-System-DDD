@@ -1,0 +1,84 @@
+@model UserApp.Web.ViewModels.PatientViewModel
+
+<h2>Edit Patient</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <!-- NAME -->
+    <div>
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <!-- AGE -->
+    <div>
+        <label asp-for="Age" class="form-label">Age</label>
+        <input asp-for="Age" type="number" class="form-control" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+
+    <!-- GENDER (RADIO FIXED) -->
+    <div>
+        <label class="form-label">Gender</label><br />
+
+        <input type="radio" asp-for="Gender" value="Male" /> Male
+        <input type="radio" asp-for="Gender" value="Female" /> Female
+
+        <span asp-validation-for="Gender" class="text-danger"></span>
+    </div>
+
+    <!-- BLOOD GROUP -->
+    <div>
+        <label asp-for="BloodGroup" class="form-label">Blood Group</label>
+        <select asp-for="BloodGroup" class="form-control">
+            <option value="">-- Select --</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>O+</option>
+            <option>O-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+        </select>
+        <span asp-validation-for="BloodGroup" class="text-danger"></span>
+    </div>
+
+    <!-- MAJOR DISEASE -->
+    <div>
+        <label asp-for="MajorDisease" class="form-label">Major Disease</label>
+        <input asp-for="MajorDisease" class="form-control" />
+        <span asp-validation-for="MajorDisease" class="text-danger"></span>
+    </div>
+
+    <!-- PHONE -->
+    <div>
+        <label asp-for="Phone" class="form-label">Phone</label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+
+    <!-- ADDRESS -->
+    <div>
+        <label asp-for="Address" class="form-label">Address</label>
+        <input asp-for="Address" class="form-control" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+
+    <!-- NRC -->
+    <div>
+        <label asp-for="NRC" class="form-label">NRC</label>
+        <input asp-for="NRC" class="form-control" />
+        <span asp-validation-for="NRC" class="text-danger"></span>
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-primary">
+        Update Patient
+    </button>
+
+</form>

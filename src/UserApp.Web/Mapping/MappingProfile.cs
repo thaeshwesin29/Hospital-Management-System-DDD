@@ -13,6 +13,8 @@ using System.Linq;
 
 // ✅ FIX: resolve Profile conflict
 using DomainProfile = UserApp.Domain.Profiles.Profile;
+using UserApp.Domain.Patients;
+using UserApp.Domain.Doctors;
 
 namespace UserApp.Web.Mapping;
 
@@ -74,5 +76,12 @@ public class MappingProfile : AutoMapper.Profile
         // ================= PROFILE =================
         CreateMap<DomainProfile, ProfileViewModel>();
         CreateMap<ProfileViewModel, DomainProfile>();
+
+        // ==================== PATIENT ====================
+        CreateMap<Patient, PatientViewModel>().ReverseMap();
+
+        // ==================== DOCTOR ====================
+        // ➕ Added mapping rules for Doctor entity and DoctorViewModel
+        CreateMap<Doctor, DoctorViewModel>().ReverseMap();
     }
 }

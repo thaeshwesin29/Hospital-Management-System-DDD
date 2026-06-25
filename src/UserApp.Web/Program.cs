@@ -26,20 +26,23 @@ using UserApp.Application.Roles.Interfaces;
 using UserApp.Application.Profiles;
 using UserApp.Application.Profiles.Interfaces;
 using UserApp.Infrastructure.Security;
-
+using UserApp.Domain.Patients;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using UserApp.Domain.Doctors; // Or wherever IDoctorRepository / Doctor lives
+using UserApp.Application.Doctors.Interfaces;
+using UserApp.Application.Doctors;
 
 using System.Text;
 using System.Security.Claims;
 using UserApp.Application.Permissions.Interfaces;
 using UserApp.Application.Permissions;
 using UserApp.Domain.Permissions;
-
-
+using UserApp.Application.Patients.Interfaces;
+using UserApp.Application.Patients;
 var builder = WebApplication.CreateBuilder(args);
 
 // ======================================================
@@ -80,6 +83,8 @@ builder.Services.AddScoped<UserApp.Domain.Profiles.IProfileRepository, UserApp.I
 // 🔥 AUTO-GENERATOR BLOCK (DO NOT REMOVE)
 // <AUTO-REPOSITORIES-START>
 builder.Services.AddScoped<IPermissionRepository, PermissionRepository>();
+builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>(); // ➕ ADD THIS LINE
 // <AUTO-REPOSITORIES-END>
 
 // ======================================================
@@ -95,8 +100,9 @@ builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IRolePermissionRepository, RolePermissionRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-
+builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IModuleGeneratorService, UserApp.Infrastructure.Services.ModuleGeneratorService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();       // ➕ ADD THIS LINE
 
 // 🔥 AUTO-GENERATOR BLOCK (DO NOT REMOVE)
 // <AUTO-SERVICES-START>

@@ -1,0 +1,95 @@
+@model UserApp.Web.ViewModels.DoctorViewModel
+
+<h2>Edit Doctor</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+
+                <div>
+                    <label asp-for="UserId" class="block text-sm font-bold text-slate-700 mb-1.5">UserId</label>
+                    <input asp-for="UserId"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="UserId" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Specialization" class="block text-sm font-bold text-slate-700 mb-1.5">Specialization</label>
+                    <input asp-for="Specialization"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="Specialization" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Department" class="block text-sm font-bold text-slate-700 mb-1.5">Department</label>
+                    <input asp-for="Department"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="Department" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="LicenseNumber" class="block text-sm font-bold text-slate-700 mb-1.5">LicenseNumber</label>
+                    <input asp-for="LicenseNumber"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="LicenseNumber" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="ExperienceYears" class="block text-sm font-bold text-slate-700 mb-1.5">ExperienceYears</label>
+                    <input asp-for="ExperienceYears"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="ExperienceYears" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Gender" class="block text-sm font-bold text-slate-700 mb-1.5">Gender</label>
+                    <input asp-for="Gender"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="Gender" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="DateOfBirth" class="block text-sm font-bold text-slate-700 mb-1.5">DateOfBirth</label>
+                    <input asp-for="DateOfBirth"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="DateOfBirth" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Address" class="block text-sm font-bold text-slate-700 mb-1.5">Address</label>
+                    <input asp-for="Address"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="Address" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="IsActive" class="block text-sm font-bold text-slate-700 mb-1.5">IsActive</label>
+                    <input asp-for="IsActive"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="IsActive" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CreatedAt" class="block text-sm font-bold text-slate-700 mb-1.5">CreatedAt</label>
+                    <input asp-for="CreatedAt"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="CreatedAt" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="UpdatedAt" class="block text-sm font-bold text-slate-700 mb-1.5">UpdatedAt</label>
+                    <input asp-for="UpdatedAt"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="UpdatedAt" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="DeletedAt" class="block text-sm font-bold text-slate-700 mb-1.5">DeletedAt</label>
+                    <input asp-for="DeletedAt"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all duration-200" />
+                    <span asp-validation-for="DeletedAt" class="text-xs text-rose-500 mt-1"></span>
+                </div>
+
+
+    <button type="submit" class="btn btn-primary">Update</button>
+</form>

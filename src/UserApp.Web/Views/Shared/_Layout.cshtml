@@ -567,16 +567,16 @@
             </div>
             <div class="nav-submenu">
                 <div class="nav-item">
-                    <a class="nav-link-custom" href="#">
-                        <i class="fas fa-stethoscope"></i>
-                        <span>Doctors</span>
-                    </a>
+                    <a class="nav-link-custom" asp-controller="Doctor" asp-action="Index">
+                    <i class="fas fa-stethoscope"></i>
+                    <span>Doctors</span>
+                </a>
                 </div>
                 <div class="nav-item">
-                    <a class="nav-link-custom" href="#">
-                        <i class="fas fa-procedures"></i>
-                        <span>Patients</span>
-                    </a>
+                    <a class="nav-link-custom" asp-controller="Patient" asp-action="Index">
+                    <i class="fas fa-procedures"></i>
+                    <span>Patients</span>
+                </a>
                 </div>
                 <div class="nav-item">
                     <a class="nav-link-custom" href="#">
@@ -846,5 +846,10 @@
         }
     });
 </script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
