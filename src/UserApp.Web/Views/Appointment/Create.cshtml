@@ -1,0 +1,140 @@
+@model UserApp.Web.ViewModels.AppointmentViewModel
+
+@{
+    ViewData["Title"] = "Create Appointment";
+}
+
+<div class="container-fluid px-4 py-4">
+    <div class="mb-4">
+        <h4 class="fw-bold text-dark mb-1">Create New Appointment</h4>
+        <p class="text-muted small mb-0">Fill out the patient and scheduling details below to register a new appointment session.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4 p-md-5">
+            
+            <form asp-action="Create" method="post" autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-4">
+                    
+                    <div class="col-md-4">
+                        <label asp-for="AppointmentNo" class="form-label small fw-bold text-secondary">Appointment No</label>
+                        <input asp-for="AppointmentNo" placeholder="e.g. APT-2026-001"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="AppointmentNo" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PatientId" class="form-label small fw-bold text-secondary">Patient</label>
+                        <select asp-for="PatientId" asp-items="ViewBag.PatientsList" 
+                                class="form-select border-2 shadow-none px-3 py-2">
+                            <option value="">-- Choose Patient --</option>
+                        </select>
+                        <span asp-validation-for="PatientId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="DoctorId" class="form-label small fw-bold text-secondary">Doctor Assignment</label>
+                        <select asp-for="DoctorId" asp-items="ViewBag.DoctorsList" 
+                                class="form-select border-2 shadow-none px-3 py-2">
+                            <option value="">-- Choose Doctor --</option>
+                        </select>
+                        <span asp-validation-for="DoctorId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <hr class="text-muted my-4 opacity-25">
+
+                    <div class="col-md-4">
+                        <label asp-for="StartTime" class="form-label small fw-bold text-secondary">Start Date & Time</label>
+                        <input asp-for="StartTime" type="datetime-local"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="StartTime" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="EndTime" class="form-label small fw-bold text-secondary">End Date & Time</label>
+                        <input asp-for="EndTime" type="datetime-local"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="EndTime" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="AppointmentDate" class="form-label small fw-bold text-secondary">Appointment Day</label>
+                        <input asp-for="AppointmentDate" type="date"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="AppointmentDate" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <hr class="text-muted my-4 opacity-25">
+
+                    <div class="col-md-4">
+                        <label asp-for="VisitType" class="form-label small fw-bold text-secondary">Visit Type</label>
+                        <input asp-for="VisitType" placeholder="e.g. Consultation, Follow-up"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="VisitType" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Status" class="form-label small fw-bold text-secondary">Initial Status</label>
+                        <input asp-for="Status" placeholder="e.g. Pending"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Status" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Fee" class="form-label small fw-bold text-secondary">Consultation Fee</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-2 border-end-0 text-muted small fw-bold">$</span>
+                            <input asp-for="Fee" type="number" step="0.01" placeholder="0.00"
+                                   class="form-control border-2 shadow-none px-3 py-2" />
+                        </div>
+                        <span asp-validation-for="Fee" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Reason" class="form-label small fw-bold text-secondary">Primary Reason / Symptoms</label>
+                        <input asp-for="Reason" placeholder="Briefly summarize the core reason for the scheduling..."
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Reason" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label small fw-bold text-secondary">Internal Notes (Optional)</label>
+                        <textarea asp-for="Notes" rows="3" placeholder="Add any specific clinical preparation guidelines or background tracking logs..."
+                                  class="form-control border-2 shadow-none px-3 py-2"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <input type="hidden" asp-for="CreatedBy" value="SystemUser" />
+                    <input type="hidden" asp-for="UpdatedBy" value="SystemUser" />
+                    <input type="hidden" asp-for="CreatedAt" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                    <input type="hidden" asp-for="UpdatedAt" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+
+                    <div class="col-12 mt-3">
+                        <div class="form-check form-switch bg-light rounded-3 p-3 d-inline-flex align-items-center gap-3 border" style="min-width: 200px;">
+                            <input asp-for="IsActive" type="checkbox" role="switch" class="form-check-input ms-0 shadow-none" style="width: 2.5em; height: 1.25em;" checked />
+                            <label asp-for="IsActive" class="form-check-label small fw-bold text-dark m-0">Mark Appointment as Active</label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-5 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-light px-4 py-2 border rounded-2 text-secondary fw-semibold small">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4 py-2 rounded-2 fw-semibold small shadow-sm">
+                        Save Appointment
+                    </button>
+                </div>
+
+            </form>
+            
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

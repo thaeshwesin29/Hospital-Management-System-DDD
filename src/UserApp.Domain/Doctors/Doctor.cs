@@ -1,10 +1,14 @@
 using UserApp.Domain.Common;
 
 namespace UserApp.Domain.Doctors;
+using UserApp.Domain.Users;
 
 public class Doctor : Entity<Guid>
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }   // ✅ FIXED (int → Guid)
+
+    public User? User { get; set; }    // ✅ navigation
+
     public string Specialization { get; set; } = string.Empty;
     public string Department { get; set; } = string.Empty;
     public string LicenseNumber { get; set; } = string.Empty;

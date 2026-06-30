@@ -1,12 +1,18 @@
 namespace UserApp.Web.ViewModels;
+
+using System;
 using System.ComponentModel.DataAnnotations;
+
 public class DoctorViewModel
 {
     public Guid Id { get; set; }
-
+    
     [Required(ErrorMessage = "UserId is required")] 
-    [Range(1, 999999999, ErrorMessage = "UserId must be between 1 and 999999999")] 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
+
+    // Added for human-readable display on grid views
+    public string DoctorName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Specialization is required")] 
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Specialization length must be between 2 and 100")] 
@@ -40,6 +46,4 @@ public class DoctorViewModel
     public DateTime? UpdatedAt { get; set; }
 
     public DateTime? DeletedAt { get; set; }
-
-
 }

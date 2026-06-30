@@ -10,6 +10,7 @@ using UserApp.Domain.Profiles;
 using UserApp.Domain.Patients;
 using UserApp.Infrastructure.Persistence.Configurations;
 using UserApp.Domain.Doctors; // 👈 Make sure this using statement is at the top
+using UserApp.Domain.Appointments;
 namespace UserApp.Infrastructure.Persistence;
 
 public class AppDbContext : DbContext
@@ -35,8 +36,9 @@ public class AppDbContext : DbContext
 
     // ✅ IMPORTANT FIX (Patient must be included like this)
     public DbSet<Patient> Patients => Set<Patient>();
-    public DbSet<Doctor> Doctors { get; set; }
-
+    
+    public DbSet<Doctor> Doctors => Set<Doctor>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
     // ==================== MODEL CONFIG ====================
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -97,6 +99,50 @@ public class AppDbContext : DbContext
             entity.Property(p => p.Address)
                 .HasMaxLength(255);
         });
+
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+{
+    entity.ToTable("RefreshTokens");
+
+    entity.HasKey(x => x.Id);
+
+    entity.Property(x => x.Token)
+        .IsRequired()
+        .HasMaxLength(500);
+
+    entity.Property(x => x.UserId)
+        .IsRequired();
+
+    entity.Property(x => x.CreatedAt)
+        .IsRequired();
+
+    entity.Property(x => x.ExpiresAt)
+        .IsRequired();
+
+    entity.Property(x => x.IsRevoked)
+        .IsRequired();
+});
+
+modelBuilder.Entity<Doctor>(entity =>
+{
+    entity.ToTable("Doctors");
+    entity.HasKey(x => x.Id);
+
+    entity.Property(x => x.UserId).IsRequired();
+});
+
+modelBuilder.Entity<Appointment>(entity =>
+{
+    entity.ToTable("Appointments");
+
+    entity.HasKey(x => x.Id);
+
+    entity.Property(x => x.PatientId).IsRequired();
+    entity.Property(x => x.DoctorId).IsRequired();
+    entity.Property(x => x.CreatedBy).IsRequired();
+    entity.Property(x => x.UpdatedBy).IsRequired();
+});
 
         // ================= AUTO CONFIG AREA =================
         // Generator will inject configurations here

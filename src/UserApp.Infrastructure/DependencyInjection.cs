@@ -13,6 +13,10 @@ using UserApp.Domain.Users;
 using UserApp.Domain.Roles;
 using UserApp.Domain.Permissions;
 using UserApp.Domain.Common;
+using UserApp.Application.Appointments;
+using UserApp.Application.Appointments.Interfaces;
+using UserApp.Domain.Appointments;
+using UserApp.Infrastructure.Persistence.Repositories;
 namespace UserApp.Infrastructure;
 
 public static class DependencyInjection
@@ -31,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<IRolePermissionRepository, RolePermissionRepository>();
+        services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<IAppointmentService, AppointmentService>();
+        
         return services;
     }
 }

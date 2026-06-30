@@ -10,11 +10,13 @@ using UserApp.Domain.Dashboards;
 using UserApp.Domain.Permissions;
 using UserApp.Web.ViewModels.Roles;
 using System.Linq;
+using System.Collections.Generic;
 
 // ✅ FIX: resolve Profile conflict
 using DomainProfile = UserApp.Domain.Profiles.Profile;
 using UserApp.Domain.Patients;
 using UserApp.Domain.Doctors;
+using UserApp.Domain.Appointments;
 
 namespace UserApp.Web.Mapping;
 
@@ -81,7 +83,17 @@ public class MappingProfile : AutoMapper.Profile
         CreateMap<Patient, PatientViewModel>().ReverseMap();
 
         // ==================== DOCTOR ====================
-        // ➕ Added mapping rules for Doctor entity and DoctorViewModel
-        CreateMap<Doctor, DoctorViewModel>().ReverseMap();
+        // ✅ FIX: Appending '.Value' gets the actual underlying string from the Value Object
+        CreateMap<Doctor, DoctorViewModel>()
+            .ForMember(dest => dest.DoctorName, opt => opt.MapFrom(src => src.User.FullName ?? "Unknown Doctor"))
+            .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.User.Email != null ? src.User.Email.Value : string.Empty));
+
+        CreateMap<DoctorViewModel, Doctor>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.User, opt => opt.Ignore());
+
+        // ==================== APPOINTMENT ====================
+        CreateMap<Appointment, AppointmentViewModel>();
+        CreateMap<AppointmentViewModel, Appointment>();
     }
 }

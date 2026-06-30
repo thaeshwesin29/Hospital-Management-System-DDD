@@ -29,7 +29,7 @@
                     <thead class="table-light text-secondary small text-uppercase">
                         <tr>
                             <th class="py-3 border-bottom">System ID</th>
-                            <th class="py-3 border-bottom">User ID</th>
+                            <th class="py-3 border-bottom">Doctor Name</th>
                             <th class="py-3 border-bottom">Specialization</th>
                             <th class="py-3 border-bottom">Department</th>
                             <th class="py-3 border-bottom">License Number</th>
@@ -46,7 +46,15 @@
                             {
                                 <tr>
                                     <td class="text-muted font-monospace">@(p.Id.ToString().Substring(0, 8))...</td>
-                                    <td class="fw-semibold">@p.UserId</td>
+                                    
+                                    <td>
+                                        <div class="fw-bold text-dark">@p.DoctorName</div>
+                                        @if (!string.IsNullOrEmpty(p.Email))
+                                        {
+                                            <div class="text-muted" style="font-size: 0.75rem;">@p.Email</div>
+                                        }
+                                    </td>
+
                                     <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-1 px-2 py-1">@p.Specialization</span></td>
                                     <td>@p.Department</td>
                                     <td class="font-monospace text-secondary">@p.LicenseNumber</td>
@@ -112,7 +120,7 @@
                 "pageLength": 10,
                 "lengthMenu": [5, 10, 25, 50],
                 "columnDefs": [
-                    { "orderable": false, "targets": 'no-sort' } // Disables ordering on "Actions" column
+                    { "orderable": false, "targets": 'no-sort' } 
                 ],
                 "language": {
                     "search": "_INPUT_",
@@ -124,7 +132,6 @@
                 }
             });
             
-            // Clean up default bootstrap input wrapper styles for DataTables
             $('.dataTables_filter input').addClass('form-control form-control-sm border-light-emphasis shadow-xs bg-light');
             $('.dataTables_length select').addClass('form-select form-select-sm border-light-emphasis bg-light');
         });

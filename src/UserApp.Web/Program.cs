@@ -35,7 +35,10 @@ using Microsoft.IdentityModel.Tokens;
 using UserApp.Domain.Doctors; // Or wherever IDoctorRepository / Doctor lives
 using UserApp.Application.Doctors.Interfaces;
 using UserApp.Application.Doctors;
-
+using UserApp.Application.Appointments.Interfaces;
+using UserApp.Application.Appointments.Interfaces; // For your IAppointmentService
+using UserApp.Application.Appointments;            // For your AppointmentService class
+// Make sure to include the namespace where your concrete "AppointmentService" class lives:
 using System.Text;
 using System.Security.Claims;
 using UserApp.Application.Permissions.Interfaces;
@@ -102,7 +105,12 @@ builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IModuleGeneratorService, UserApp.Infrastructure.Services.ModuleGeneratorService>();
-builder.Services.AddScoped<IDoctorService, DoctorService>();       // ➕ ADD THIS LINE
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+       // ➕ ADD THIS LINE
 
 // 🔥 AUTO-GENERATOR BLOCK (DO NOT REMOVE)
 // <AUTO-SERVICES-START>
