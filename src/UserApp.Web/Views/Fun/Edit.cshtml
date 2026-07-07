@@ -1,21 +1,46 @@
 @model UserApp.Web.ViewModels.FunViewModel
 
-<h2>Edit Fun</h2>
+@{
+    ViewData["Title"] = "Edit Fun";
+    ViewData["Subtitle"] = "Update fun item details";
+    ViewData["SubmitText"] = "Update Fun";
+}
 
-<form asp-action="Edit" method="post">
-    <input type="hidden" asp-for="Id" />
+<div class="container-fluid px-4 py-4">
 
+    <partial name="_PageHeader" />
 
-        <div class="form-group">
-            <label>Name</label>
-            <input asp-for="Name" class="form-control" />
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4 p-md-5">
+            <form asp-action="Edit" method="post" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label small fw-bold text-secondary">Name</label>
+                        <input asp-for="Name" placeholder="e.g. Fun Item"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label small fw-bold text-secondary">Price</label>
+                        <input asp-for="Price" type="number" step="0.01" placeholder="0.00"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Price" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                </div>
+
+                <partial name="_FormActions" />
+
+            </form>
         </div>
+    </div>
+</div>
 
-        <div class="form-group">
-            <label>Price</label>
-            <input asp-for="Price" class="form-control" />
-        </div>
-
-
-    <button type="submit" class="btn btn-primary">Update</button>
-</form>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

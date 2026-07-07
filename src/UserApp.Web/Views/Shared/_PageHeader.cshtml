@@ -1,0 +1,11 @@
+@{
+    var title = ViewData["Title"] ?? "Page";
+    var subtitle = ViewData["Subtitle"] ?? "";
+}
+<div class="mb-4">
+    <h4 class="fw-bold text-dark mb-1">@title</h4>
+    @if (!string.IsNullOrEmpty(subtitle?.ToString()))
+    {
+        <p class="text-muted small mb-0">@subtitle</p>
+    }
+</div>

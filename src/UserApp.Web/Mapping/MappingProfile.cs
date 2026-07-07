@@ -93,7 +93,7 @@ public class MappingProfile : AutoMapper.Profile
             .ForMember(dest => dest.User, opt => opt.Ignore());
 
         // ==================== APPOINTMENT ====================
+        // Entity → ViewModel only (creates/updates use service methods with private setters)
         CreateMap<Appointment, AppointmentViewModel>();
-        CreateMap<AppointmentViewModel, Appointment>();
     }
 }

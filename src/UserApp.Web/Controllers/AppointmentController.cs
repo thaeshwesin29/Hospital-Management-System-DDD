@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Security.Claims;
 using UserApp.Application.Appointments.Interfaces;
 using UserApp.Application.Patients.Interfaces;
 using UserApp.Application.Doctors.Interfaces;
@@ -31,73 +32,57 @@ public class AppointmentController : BaseController<Appointment, AppointmentView
         _doctorService = doctorService;
     }
 
-    // ==========================================
-    // OVERRIDE INDEX: Fetches All for Client-Side DataTables
-    // ==========================================
-  public override async Task<IActionResult> Index(int page = 1, int size = 10)
-{
-    // 1. Fetch appointments using your base service list
-    var data = await _service.ListAsync(0, 5000);
-
-    if (data == null || !data.Any())
-        return View("Index", new ListViewModel<AppointmentViewModel> { Items = new List<AppointmentViewModel>() });
-
-    // 2. Map standard fields to your ViewModels first
-    var items = _mapper.Map<List<AppointmentViewModel>>(data);
-
-    // 3. Fetch doctor records explicitly
-    var doctorsList = await _doctorService.ListAsync(0, 1000);
-    doctorsList ??= new List<UserApp.Domain.Doctors.Doctor>();
-
-    // 4. Manually bind names to the view model array items securely
-    for (int i = 0; i < data.Count; i++)
+    public override async Task<IActionResult> Index(int page = 1, int size = 10)
     {
-        var currentEntity = data[i];
-        var currentViewModel = items[i];
+        var data = await _service.ListAsync(0, 5000);
 
-        // Resolve Patient Name
-        var pRecord = await _patientService.GetByIdAsync(currentEntity.PatientId);
-        if (pRecord != null)
+        if (data == null || !data.Any())
+            return View("Index", new ListViewModel<AppointmentViewModel> { Items = new List<AppointmentViewModel>() });
+
+        var items = _mapper.Map<List<AppointmentViewModel>>(data);
+
+        var patientIds = data.Select(a => a.PatientId).Distinct().ToList();
+        var doctorIds = data.Select(a => a.DoctorId).Distinct().ToList();
+
+        var patients = await _patientService.ListAsync(0, 5000);
+        var doctors = await _doctorService.ListAsync(0, 1000);
+
+        var patientLookup = patients?
+            .Where(p => p != null)
+            .ToDictionary(p => p.Id, p => p.Name ?? "Unknown Patient") ?? new Dictionary<Guid, string>();
+
+        var doctorLookup = doctors?
+            .Where(d => d != null)
+            .ToDictionary(d => d.Id, d => d.User?.FullName ?? "Unknown Doctor") ?? new Dictionary<Guid, string>();
+
+        for (int i = 0; i < items.Count; i++)
         {
-            currentViewModel.PatientName = pRecord.Name ?? "Unknown Patient";
+            var vm = items[i];
+            vm.PatientName = patientLookup.TryGetValue(vm.PatientId, out var pn) ? pn : "Unknown Patient";
+            vm.DoctorName = doctorLookup.TryGetValue(vm.DoctorId, out var dn) ? dn : "Unknown Doctor";
         }
 
-        // Match using lowercase string GUID keys to defeat MySQL tracking issues
-        var matchedDoctor = doctorsList.FirstOrDefault(d => 
-            d.Id.ToString().ToLower() == currentEntity.DoctorId.ToString().ToLower());
+        var result = new ListViewModel<AppointmentViewModel>
+        {
+            Page = 1,
+            PageSize = items.Count,
+            TotalCount = items.Count,
+            Items = items
+        };
 
-        if (matchedDoctor != null && matchedDoctor.User != null)
-        {
-            currentViewModel.DoctorName = matchedDoctor.User.FullName ?? "Name is Blank";
-        }
-        else
-        {
-            currentViewModel.DoctorName = "Unknown Doctor";
-        }
+        return View("Index", result);
     }
 
-    var vm = new ListViewModel<AppointmentViewModel>
-    {
-        Page = 1,
-        PageSize = items.Count,
-        TotalCount = items.Count,
-        Items = items
-    };
-
-    return View("Index", vm);
-}
-    // =========================
-    // CREATE (GET)
-    // =========================
     public override IActionResult Create()
     {
         var vm = BuildDropdowns().GetAwaiter().GetResult();
+        vm.AppointmentNo = "";
+        vm.StartTime = DateTime.Today.AddHours(9);
+        vm.EndTime = DateTime.Today.AddHours(10);
+        vm.AppointmentDate = DateTime.Today;
         return View("Create", vm);
     }
 
-    // =========================
-    // CREATE (POST)
-    // =========================
     [HttpPost]
     [ValidateAntiForgeryToken]
     public override async Task<IActionResult> Create(AppointmentViewModel vm)
@@ -108,31 +93,39 @@ public class AppointmentController : BaseController<Appointment, AppointmentView
             return View("Create", vm);
         }
 
-        var entity = _mapper.Map<Appointment>(vm);
+        if (vm.StartTime >= vm.EndTime)
+        {
+            ModelState.AddModelError("EndTime", "End time must be after start time");
+            vm = await BuildDropdowns(vm);
+            return View("Create", vm);
+        }
 
-        await _service.AddAsync(entity);
-        await _service.SaveAsync();
+        var appointmentNo = string.IsNullOrWhiteSpace(vm.AppointmentNo)
+            ? await _appointmentService.GenerateAppointmentNoAsync()
+            : vm.AppointmentNo;
+
+        var createdBy = GetCurrentUserId();
+        vm.AppointmentDate = vm.AppointmentDate == default ? vm.StartTime.Date : vm.AppointmentDate;
+
+        await _appointmentService.CreateAppointmentAsync(
+            appointmentNo, vm.PatientId, vm.DoctorId,
+            vm.StartTime, vm.EndTime, vm.VisitType, vm.Reason, vm.Fee, createdBy,
+            vm.AppointmentDate);
 
         return RedirectToAction(nameof(Index));
     }
 
-    // =========================
-    // EDIT (GET)
-    // =========================
     public override async Task<IActionResult> Edit(Guid id)
     {
         var entity = await _service.GetByIdAsync(id);
         if (entity == null) return NotFound();
 
         var vm = _mapper.Map<AppointmentViewModel>(entity);
-        vm = await BuildDropdowns(vm); 
+        vm = await BuildDropdowns(vm);
 
         return View("Edit", vm);
     }
 
-    // =========================
-    // EDIT (POST)
-    // =========================
     [HttpPost]
     [ValidateAntiForgeryToken]
     public override async Task<IActionResult> Edit(Guid id, AppointmentViewModel vm)
@@ -146,17 +139,21 @@ public class AppointmentController : BaseController<Appointment, AppointmentView
         var entity = await _service.GetByIdAsync(id);
         if (entity == null) return NotFound();
 
-        _mapper.Map(vm, entity);
+        var updatedBy = GetCurrentUserId();
+        entity.UpdateDetails(vm.VisitType, vm.Reason, vm.Notes, vm.Fee, updatedBy);
+        entity.Reschedule(vm.StartTime, vm.EndTime, updatedBy);
+        entity.SetActive(vm.IsActive, updatedBy);
 
-        await _service.UpdateAsync(entity);
+        if (vm.Status?.ToLower() == "cancelled")
+            entity.Cancel(updatedBy);
+        else if (vm.Status?.ToLower() == "completed")
+            entity.Complete(updatedBy);
+
         await _service.SaveAsync();
 
         return RedirectToAction(nameof(Index));
     }
 
-    // =========================
-    // DROPDOWN BUILDER
-    // =========================
     private async Task<AppointmentViewModel> BuildDropdowns(AppointmentViewModel? vm = null)
     {
         vm ??= new AppointmentViewModel();
@@ -164,10 +161,7 @@ public class AppointmentController : BaseController<Appointment, AppointmentView
         var patients = await _patientService.ListAsync(0, 1000);
         var doctors = await _doctorService.ListAsync(0, 1000);
 
-        patients ??= new List<UserApp.Domain.Patients.Patient>();
-        doctors ??= new List<UserApp.Domain.Doctors.Doctor>();
-
-        vm.Patients = patients
+        vm.Patients = (patients ?? new List<UserApp.Domain.Patients.Patient>())
             .Where(x => x != null)
             .Select(x => new SelectListItem
             {
@@ -176,7 +170,7 @@ public class AppointmentController : BaseController<Appointment, AppointmentView
             })
             .ToList();
 
-        vm.Doctors = doctors
+        vm.Doctors = (doctors ?? new List<UserApp.Domain.Doctors.Doctor>())
             .Where(x => x != null)
             .Select(x => new SelectListItem
             {
@@ -185,6 +179,18 @@ public class AppointmentController : BaseController<Appointment, AppointmentView
             })
             .ToList();
 
+        if (vm.AppointmentNo == null)
+            vm.AppointmentNo = "";
+
         return vm;
     }
+
+    private Guid GetCurrentUserId()
+    {
+        var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (Guid.TryParse(idClaim, out var userId))
+            return userId;
+        return Guid.Empty;
+    }
+
 }

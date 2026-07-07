@@ -1,46 +1,62 @@
 @model UserApp.Web.ViewModels.PermissionViewModel
 
-<h2>Create Permission</h2>
+@{
+    ViewData["Title"] = "Create Permission";
+    ViewData["Subtitle"] = "Define a new system permission and assign it to roles.";
+    ViewData["SubmitText"] = "Create Permission";
+}
 
-<form asp-action="Create" method="post">
+<partial name="_PageHeader" />
 
-    <div class="mb-3">
-        <label class="form-label">Permission Name</label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<div class="container-fluid px-4 py-4">
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+
+            <form asp-action="Create" method="post">
+
+                <div class="mb-3">
+                    <label class="form-label">Permission Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Module</label>
+                    <input asp-for="Module" class="form-control" />
+                    <span asp-validation-for="Module" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Assign to Roles</label>
+
+                    @for (int i = 0; i < Model.AvailableRoles.Count; i++)
+                    {
+                        <div class="form-check">
+                            <input type="hidden" name="AvailableRoles[@i].Id" value="@Model.AvailableRoles[i].Id" />
+                            <input type="hidden" name="AvailableRoles[@i].Name" value="@Model.AvailableRoles[i].Name" />
+
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="SelectedRoleIds"
+                                   value="@Model.AvailableRoles[i].Id"
+                                   id="role_@Model.AvailableRoles[i].Id"
+                                   @(Model.SelectedRoleIds != null && Model.SelectedRoleIds.Contains(Model.AvailableRoles[i].Id) ? "checked" : "") />
+
+                            <label class="form-check-label" for="role_@Model.AvailableRoles[i].Id">
+                                @Model.AvailableRoles[i].Name
+                            </label>
+                        </div>
+                    }
+                </div>
+
+                <partial name="_FormActions" />
+
+            </form>
+
+        </div>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label class="form-label">Module</label>
-        <input asp-for="Module" class="form-control" />
-        <span asp-validation-for="Module" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Assign to Roles</label>
-
-        @for (int i = 0; i < Model.AvailableRoles.Count; i++)
-        {
-            <div class="form-check">
-                <input type="hidden" name="AvailableRoles[@i].Id" value="@Model.AvailableRoles[i].Id" />
-                <input type="hidden" name="AvailableRoles[@i].Name" value="@Model.AvailableRoles[i].Name" />
-
-                <input class="form-check-input"
-                       type="checkbox"
-                       name="SelectedRoleIds"
-                       value="@Model.AvailableRoles[i].Id"
-                       id="role_@Model.AvailableRoles[i].Id"
-                       @(Model.SelectedRoleIds != null && Model.SelectedRoleIds.Contains(Model.AvailableRoles[i].Id) ? "checked" : "") />
-
-                <label class="form-check-label" for="role_@Model.AvailableRoles[i].Id">
-                    @Model.AvailableRoles[i].Name
-                </label>
-            </div>
-        }
-    </div>
-
-    <button type="submit" class="btn btn-success">
-        Save
-    </button>
-
-</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

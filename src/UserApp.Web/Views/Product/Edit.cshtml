@@ -2,32 +2,45 @@
 
 @{
     ViewData["Title"] = "Edit Product";
+    ViewData["Subtitle"] = "Update product details";
+    ViewData["SubmitText"] = "Update Product";
 }
 
-<h2>Edit Product</h2>
+<div class="container-fluid px-4 py-4">
 
-<form asp-action="Edit" method="post">
-    
-    <!-- Hidden Id -->
-    <input type="hidden" asp-for="Id" />
+    <partial name="_PageHeader" />
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4 p-md-5">
+            <form asp-action="Edit" method="post" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label small fw-bold text-secondary">Name</label>
+                        <input asp-for="Name" placeholder="e.g. Product Name"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label small fw-bold text-secondary">Price</label>
+                        <input asp-for="Price" type="number" step="0.01" placeholder="0.00"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Price" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                </div>
+
+                <partial name="_FormActions" />
+
+            </form>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Price" class="form-label"></label>
-        <input asp-for="Price" class="form-control" />
-        <span asp-validation-for="Price" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Update</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-
-</form>
+</div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

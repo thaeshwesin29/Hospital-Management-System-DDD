@@ -9,8 +9,9 @@ using UserApp.Domain.Permissions;
 using UserApp.Domain.Profiles;
 using UserApp.Domain.Patients;
 using UserApp.Infrastructure.Persistence.Configurations;
-using UserApp.Domain.Doctors; // 👈 Make sure this using statement is at the top
+using UserApp.Domain.Doctors;
 using UserApp.Domain.Appointments;
+using UserApp.Domain.AuditLogs;
 namespace UserApp.Infrastructure.Persistence;
 
 public class AppDbContext : DbContext
@@ -39,6 +40,7 @@ public class AppDbContext : DbContext
     
     public DbSet<Doctor> Doctors => Set<Doctor>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     // ==================== MODEL CONFIG ====================
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -138,10 +140,34 @@ modelBuilder.Entity<Appointment>(entity =>
 
     entity.HasKey(x => x.Id);
 
+    entity.Property(x => x.AppointmentNo).IsRequired().HasMaxLength(50);
     entity.Property(x => x.PatientId).IsRequired();
     entity.Property(x => x.DoctorId).IsRequired();
+    entity.Property(x => x.StartTime).IsRequired();
+    entity.Property(x => x.EndTime).IsRequired();
+    entity.Property(x => x.Status).IsRequired().HasMaxLength(20);
+    entity.Property(x => x.VisitType).HasMaxLength(50);
+    entity.Property(x => x.Reason).HasMaxLength(255);
+    entity.Property(x => x.Notes).HasMaxLength(500);
+    entity.Property(x => x.Fee).HasPrecision(18, 2);
+    entity.Property(x => x.IsActive).IsRequired();
     entity.Property(x => x.CreatedBy).IsRequired();
     entity.Property(x => x.UpdatedBy).IsRequired();
+    entity.Property(x => x.CreatedAt).IsRequired();
+    entity.Property(x => x.UpdatedAt);
+    entity.Property(x => x.DeletedAt);
+});
+
+modelBuilder.Entity<AuditLog>(entity =>
+{
+    entity.ToTable("AuditLogs");
+    entity.HasKey(x => x.Id);
+    entity.Property(x => x.EntityName).IsRequired().HasMaxLength(100);
+    entity.Property(x => x.EntityId).IsRequired().HasMaxLength(100);
+    entity.Property(x => x.Action).IsRequired().HasMaxLength(50);
+    entity.Property(x => x.Changes).HasColumnType("json");
+    entity.Property(x => x.ChangedByUserName).IsRequired().HasMaxLength(150);
+    entity.Property(x => x.CreatedAt).IsRequired();
 });
 
         // ================= AUTO CONFIG AREA =================

@@ -56,7 +56,7 @@ public abstract class BaseApiController<TEntity, TViewModel> : ControllerBase
 
     // ---------------- CREATE ----------------
     [HttpPost]
-    public async Task<ActionResult<ApiResponse<TViewModel>>> Create([FromBody] TViewModel vm)
+    public virtual async Task<ActionResult<ApiResponse<TViewModel>>> Create([FromBody] TViewModel vm)
     {
         var entity = _mapper.Map<TEntity>(vm);
 
@@ -74,7 +74,7 @@ public abstract class BaseApiController<TEntity, TViewModel> : ControllerBase
 
     // ---------------- UPDATE ----------------
     [HttpPut("{id}")]
-    public async Task<ActionResult<ApiResponse<object>>> Update(Guid id, [FromBody] TViewModel vm)
+    public virtual async Task<ActionResult<ApiResponse<object>>> Update(Guid id, [FromBody] TViewModel vm)
     {
         var entity = await _service.GetByIdAsync(id);
 

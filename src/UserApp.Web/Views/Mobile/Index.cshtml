@@ -1,49 +1,62 @@
-
 @model UserApp.Web.ViewModels.ListViewModel<UserApp.Web.ViewModels.MobileViewModel>
 
-<h2>Mobiles</h2>
+<partial name="_DataTableStyles" />
 
-<a asp-action="Create" class="btn btn-success">Create Mobile</a>
+@{
+    ViewData["Title"] = "Mobiles";
+    ViewData["Subtitle"] = "Manage mobile items";
+    ViewData["TableId"] = "MobilesTable";
+}
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Id</th>
-<th>Name</th>
-<th>Price</th>
-<th>stock</th>
+<partial name="_PageHeader" />
 
-            <th>Actions</th>
-        </tr>
-    </thead>
-
-    <tbody>
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-transparent d-flex justify-content-end py-3">
+        <partial name="_CreateButton" />
+    </div>
+    <div class="card-body p-0">
+        <table class="table" id="MobilesTable">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
 @foreach (var p in Model.Items)
 {
-    <tr>
-        <td>@p.Id</td>
-<td>@p.Name</td>
-<td>@p.Price</td>
-<td>@p.stock</td>
+                <tr>
+                    <td>@p.Id</td>
+                    <td>@p.Name</td>
+                    <td>@p.Price</td>
+                    <td>@p.stock</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@p.Id"
+                           class="btn btn-sm btn-primary">
+                            Edit
+                        </a>
 
-        <td>
-            <a asp-action="Edit"
-               asp-route-id="@p.Id"
-               class="btn btn-sm btn-primary">
-                Edit
-            </a>
-
-            <form asp-action="Delete"
-                  asp-route-id="@p.Id"
-                  method="post"
-                  style="display:inline"
-                  onsubmit="return confirm('Are you sure you want to delete this?');">
-                <button type="submit" class="btn btn-sm btn-danger">
-                    Delete
-                </button>
-            </form>
-        </td>
-    </tr>
+                        <form asp-action="Delete"
+                              asp-route-id="@p.Id"
+                              method="post"
+                              style="display:inline"
+                              onsubmit="return confirm('Are you sure you want to delete this?');">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
 }
-    </tbody>
-</table>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_DataTableInit" />
+}

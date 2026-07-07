@@ -1,0 +1,17 @@
+@{
+    var status = ViewData["Status"]?.ToString() ?? "";
+    var trueClass = ViewData["TrueClass"] ?? "success";
+    var falseClass = ViewData["FalseClass"] ?? "danger";
+    var trueLabel = ViewData["TrueLabel"] ?? "Active";
+    var falseLabel = ViewData["FalseLabel"] ?? "Inactive";
+}
+@if (bool.TryParse(status, out var val))
+{
+    <span class="badge bg-@(val ? trueClass : falseClass)-subtle text-@(val ? trueClass : falseClass) border border-@(val ? trueClass : falseClass)-subtle rounded-pill px-2 py-1 fw-semibold" style="font-size: 0.75rem;">
+        @(val ? trueLabel : falseLabel)
+    </span>
+}
+else
+{
+    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-2 py-1 fw-semibold" style="font-size: 0.75rem;">@status</span>
+}

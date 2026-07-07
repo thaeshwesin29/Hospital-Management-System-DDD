@@ -1,0 +1,26 @@
+<div class="modal fade" id="changesModal" tabindex="-1" aria-labelledby="changesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changesModalLabel">Change Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="changesContent" class="bg-light p-3 rounded mb-0" style="max-height: 400px; overflow-y: auto;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function showChanges(json) {
+        try {
+            var obj = JSON.parse(json);
+            document.getElementById('changesContent').textContent = JSON.stringify(obj, null, 2);
+        } catch (e) {
+            document.getElementById('changesContent').textContent = json;
+        }
+    }
+</script>

@@ -1,10 +1,16 @@
 @model UserApp.Web.ViewModels.DashboardViewModel
 
-<h2>Create Dashboard</h2>
+@{
+    ViewData["Title"] = "Create Dashboard";
+    ViewData["Subtitle"] = "Add a new dashboard configuration.";
+}
 
-<form asp-action="Create" method="post">
+<partial name="_PageHeader" />
 
-
-
-    <button type="submit" class="btn btn-success">Save</button>
-</form>
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            <partial name="_FormActions" />
+        </form>
+    </div>
+</div>

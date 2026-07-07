@@ -1,11 +1,17 @@
 @model UserApp.Web.ViewModels.DashboardViewModel
 
-<h2>Edit Dashboard</h2>
+@{
+    ViewData["Title"] = "Edit Dashboard";
+    ViewData["Subtitle"] = "Modify an existing dashboard configuration.";
+}
 
-<form asp-action="Edit" method="post">
-    <input type="hidden" asp-for="Id" />
+<partial name="_PageHeader" />
 
-
-
-    <button type="submit" class="btn btn-primary">Update</button>
-</form>
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_FormActions" />
+        </form>
+    </div>
+</div>

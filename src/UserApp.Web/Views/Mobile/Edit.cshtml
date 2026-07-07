@@ -1,31 +1,53 @@
-
 @model UserApp.Web.ViewModels.MobileViewModel
 
-<h2>Edit Mobile</h2>
+@{
+    ViewData["Title"] = "Edit Mobile";
+    ViewData["Subtitle"] = "Update mobile item details";
+    ViewData["SubmitText"] = "Update Mobile";
+}
 
-<form asp-action="Edit" method="post">
+<div class="container-fluid px-4 py-4">
 
-    <input type="hidden" asp-for="Id" />
+    <partial name="_PageHeader" />
 
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4 p-md-5">
+            <form asp-action="Edit" method="post" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
 
-<div class="form-group">
-    <label>Name</label>
-    <input asp-for="Name" class="form-control" />
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label small fw-bold text-secondary">Name</label>
+                        <input asp-for="Name" placeholder="e.g. Mobile Name"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Price" class="form-label small fw-bold text-secondary">Price</label>
+                        <input asp-for="Price" type="number" step="0.01" placeholder="0.00"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="Price" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="stock" class="form-label small fw-bold text-secondary">Stock</label>
+                        <input asp-for="stock" type="number" placeholder="0"
+                               class="form-control border-2 shadow-none px-3 py-2" />
+                        <span asp-validation-for="stock" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                </div>
+
+                <partial name="_FormActions" />
+
+            </form>
+        </div>
+    </div>
 </div>
 
-
-<div class="form-group">
-    <label>Price</label>
-    <input asp-for="Price" class="form-control" />
-</div>
-
-
-<div class="form-group">
-    <label>stock</label>
-    <input asp-for="stock" class="form-control" />
-</div>
-
-
-
-    <button type="submit" class="btn btn-primary">Update</button>
-</form>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
